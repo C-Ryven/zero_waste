@@ -11,10 +11,12 @@ function LoginApp() {
   const [passwordError, setPasswordError] = useState(false);
   const [loginMessage, setLoginMessage] = useState("");
   const [user, setUser] = useState(null); // ✅ Guardar usuario logueado
+  const [showPassword, setShowPassword] = useState(false);
+  const toggleShowPassword = () => setShowPassword((prev) => !prev);
 
   const validateEmail = (email) => /\S+@\S+\.\S+/.test(email);
   const validatePassword = (password) =>
-    /^(?=.*[A-Z a-z])(?=.*\d)(?=.*[!@#$%^&*()_+{}\$\$:;<>,.?~\\/-]).{8,}$/.test(password);
+    /^(?=.*[A-Za-z])(?=.*\d)(?=.*[!@#$%^&*()_+{}:$;<>,.?~/-]).{8,}$/.test(password);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -114,21 +116,61 @@ function LoginApp() {
             <label htmlFor="loginPassword" className="block font-medium mb-2">
               Contraseña
             </label>
-            <input
-              type="password"
-              id="loginPassword"
-              name="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={`w-full px-3 py-2 border rounded ${
-                passwordError ? "border-red-500" : "border-gray-300"
-              }`}
-            />
-            <small className="text-gray-600 text-sm mt-1 block">
-              La contraseña debe tener mínimo 8 caracteres, incluir mayúscula,
-              número y símbolo.
-            </small>
+            <div style={{ position: "relative" }}>
+              <input
+                type={showPassword ? "text" : "password"}
+                id="loginPassword"
+                name="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`w-full px-3 py-2 pr-10 border rounded ${
+                  passwordError ? "border-red-500" : "border-gray-300"
+                }`}
+              />
+              <button
+                type="button"
+                onClick={toggleShowPassword}
+                aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                aria-pressed={showPassword}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#6b7280'
+                }}
+              >
+                <svg 
+                  width="20" 
+                  height="20" 
+                  viewBox="0 0 24 24" 
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  {showPassword ? (
+                    <>
+                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+                    </>
+                  ) : (
+                    <>
+                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                      <path d="M4 4l16 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </>
+                  )}
+                </svg>
+              </button>
+            </div>
             {passwordError && (
               <small id="passwordError" className="text-red-600 mt-1">
                 La contraseña no cumple con los requisitos
@@ -147,9 +189,16 @@ function LoginApp() {
       )}
 
       {!user && (
-        <div className="form-footer mt-4 text-center">
-          <a href="/register" className="text-blue-600 hover:underline">
+        <div className="form-footer mt-4 flex flex-col items-start gap-2">
+          <a href="/register" className="text-blue-600 hover:underline" aria-label="Registrarse">
             ¿No tienes cuenta? Regístrate
+          </a>
+          <a
+            href="/reset-password"
+            className="text-blue-600 hover:underline"
+            aria-label="Restablecer contraseña"
+          >
+            Restablecer contraseña
           </a>
         </div>
       )}

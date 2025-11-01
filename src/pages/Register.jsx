@@ -16,6 +16,9 @@ function Register() {
 
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const toggleShowPassword = () => setShowPassword(prev => !prev);
 
   // Validación de contraseña mejorada
   const validatePassword = (password) => {
@@ -109,7 +112,7 @@ function Register() {
       } else {
         setMessage(`⚠️ Error: ${data.error || data.message || 'Error desconocido'}`);
       }
-    } catch (error) {
+    } catch {
       setMessage("⚠️ Error en el registro");
     } finally {
       setIsLoading(false);
@@ -279,10 +282,10 @@ function Register() {
           </div>
 
           {/* Contraseña */}
-          <div className="form-group">
+          <div className="form-group" style={{ position: "relative" }}>
             <label htmlFor="registerPassword">Contraseña *</label>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               id="registerPassword"
               name="password"
               value={formData.password}
@@ -291,6 +294,45 @@ function Register() {
               minLength="8"
               autoComplete="new-password"
             />
+            <button
+              type="button"
+              onClick={toggleShowPassword}
+              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+              style={{
+                position: 'absolute',
+                right: '10px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '4px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#6b7280'
+              }}
+            >
+              <svg 
+                width="20" 
+                height="20" 
+                viewBox="0 0 24 24" 
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                {showPassword ? (
+                  <>
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+                  </>
+                ) : (
+                  <>
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                    <path d="M4 4l16 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </>
+                )}
+              </svg>
+            </button>
             <small className="password-hint">
               Mínimo 8 caracteres, incluir una letra, número y símbolo.
             </small>
@@ -316,6 +358,7 @@ function Register() {
             className="btn btn-primary" 
             id="registerBtn"
             disabled={isLoading}
+            
           >
             {isLoading ? "Creando cuenta..." : "Crear Cuenta"}
           </button>
